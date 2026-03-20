@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATC Practice - {{ airport }}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <!-- Hidden session data -->
+  <input type="hidden" id="sessionAirport" value="{{ airport }}">
+  <input type="hidden" id="sessionScenario" value="{{ scenario }}">
+  <input type="hidden" id="sessionTrafficDensity" value="{{ traffic_density }}">
+  <input type="hidden" id="sessionCallsign" value="{{ callsign }}">
+  <input type="hidden" id="sessionFlightNumber" value="{{ flight_number }}">
+
+  <div class="page-wrapper">
+
+    <!-- Session Info Bar -->
+    <div class="session-info-bar">
+      <div class="session-title">ATC Practice</div>
+      <div class="info-items">
+        <div class="info-item">Airport: <span>{{ airport }}</span></div>
+        <div class="info-item">Scenario: <span>{{ scenario }}</span></div>
+        <div class="info-item">Callsign: <span>{{ callsign }} {{ flight_number }}</span></div>
+        <div class="info-item">Traffic: <span>{{ traffic_density }} NPC</span></div>
+      </div>
+    </div>
+
+    <!-- Practice Layout -->
+    <div class="practice-layout">
+
+      <!-- Taxiway Map - full width -->
+      <div class="map-container" id="mapContainer">
+        <img src="/static/images/RCSS-taxiway-map.png" alt="RCSS Taxiway Map" id="taxiwayMap">
+      </div>
+
+      <!-- Middle Panel: Frequencies + Radio -->
+      <div class="middle-panel">
+
+        <!-- Frequency List -->
+        <div class="freq-list-panel" id="frequency-list">
+          <h3>Frequencies</h3>
+
+          <div class="freq-item" data-frequency="118.1">
+            <span class="freq-led"></span>
+            <span class="freq-value">118.1</span>
+            <span class="freq-name">Tower</span>
+          </div>
+
+          <div class="freq-item" data-frequency="121.9">
+            <span class="freq-led"></span>
+            <span class="freq-value">121.9</span>
+            <span class="freq-name">Ground</span>
+          </div>
+
+          <div class="freq-item" data-frequency="119.7">
+            <span class="freq-led"></span>
+            <span class="freq-value">119.7</span>
+            <span class="freq-name">Approach</span>
+          </div>
+
+          <div class="freq-item" data-frequency="128.5">
+            <span class="freq-led"></span>
+            <span class="freq-value">128.5</span>
+            <span class="freq-name">Departure</span>
+          </div>
+
+          <div class="freq-item freq-atis" data-frequency="atis" id="atis-freq-item">
+            <span class="freq-led"></span>
+            <span class="freq-value">ATIS</span>
+            <span class="freq-name" id="atis-indicator">Pending</span>
+          </div>
+        </div>
+
+        <!-- Radio Panel -->
+        <div class="radio-panel">
+
+          <div class="radio-control">
+            <label for="active-frequency">Active</label>
+            <select id="active-frequency">
+              <option value="118.1">118.1 TWR</option>
+              <option value="121.9" selected>121.9 GND</option>
+              <option value="119.7">119.7 APP</option>
+              <option value="128.5">128.5 DEP</option>
+            </select>
+          </div>
+
+          <!-- Swap Button -->
+          <div class="swap-container">
+            <button id="swap-frequency" class="swap-btn" title="Swap Active / Standby">&#8693;</button>
+          </div>
+
+          <div class="radio-control">
+            <label for="standby-frequency">Standby</label>
+            <select id="standby-frequency">
+              <option value="118.1" selected>118.1 TWR</option>
+              <option value="121.9">121.9 GND</option>
+              <option value="119.7">119.7 APP</option>
+              <option value="128.5">128.5 DEP</option>
+            </select>
+          </div>
+
+          <div class="radio-control">
+            <label for="squawk-input">Squawk</label>
+            <input type="text" id="squawk-input" class="squawk-input" pattern="[0-7]{4}" maxlength="4" placeholder="1200" value="1200">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Transcript Section -->
+      <div class="transcript-section">
+        <button class="transcript-toggle" id="transcript-toggle">Hide Transcript</button>
+        <div class="transcript-panel" id="transcript-panel" style="display: block;">
+          <div class="transcript-log" id="transcript-log">
+            <!-- Transcript entries inserted here by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Bar -->
+      <div class="control-bar">
+        <button class="btn-end-session" id="end-session">End Session</button>
+
+        <button class="ptt-button" id="ptt-button">
+          <span class="ptt-icon">&#9673;</span>
+          Hold to Talk
+        </button>
+
+        <div style="width: 120px;"></div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar" id="status-bar">Initializing...</div>
+
+    </div>
+  </div>
+
+  <!-- ATIS Audio Player (hidden) -->
+  <audio id="atis-audio" loop preload="none">
+    <source src="https://stream.twatc.net/RCSS_ATIS" type="audio/mpeg">
+  </audio>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

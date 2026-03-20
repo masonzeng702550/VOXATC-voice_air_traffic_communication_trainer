@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATC Practice Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- Header -->
+    <header class="site-header">
+      <h1>ATC Practice Platform</h1>
+      <p class="subtitle">Air Traffic Control Communication Trainer</p>
+    </header>
+
+    <div class="container">
+
+      <!-- API Key Section -->
+      <section class="api-key-section">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <div class="api-key-row">
+          <input type="text" id="apiKeyInput" placeholder="Enter your Gemini API key..." autocomplete="off">
+          <button class="btn-save-key" id="btnSaveKey">Save</button>
+        </div>
+        <div class="api-key-status" id="apiKeyStatus">
+          <span class="checkmark"></span>
+          API key saved
+        </div>
+      </section>
+
+      <!-- Airport Selection -->
+      <section class="airport-section">
+        <h2>Select Airport</h2>
+        <div class="airport-grid">
+
+          <div class="airport-card" id="cardRCSS" data-airport="RCSS">
+            <div class="icao-code">RCSS</div>
+            <div class="airport-name">Songshan Airport</div>
+            <div class="airport-name-zh">(松山機場)</div>
+            <span class="badge badge-available">Available</span>
+          </div>
+
+          <div class="airport-card disabled">
+            <div class="icao-code">RCTP</div>
+            <div class="airport-name">Taoyuan Airport</div>
+            <div class="airport-name-zh">(桃園機場)</div>
+            <span class="badge badge-coming-soon">Coming Soon</span>
+          </div>
+
+          <div class="airport-card disabled">
+            <div class="icao-code">RCKH</div>
+            <div class="airport-name">Kaohsiung Airport</div>
+            <div class="airport-name-zh">(高雄機場)</div>
+            <span class="badge badge-coming-soon">Coming Soon</span>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="site-footer">ATC Practice Platform &mdash; Aviation English Training Tool</footer>
+
+  </div>
+
+  <!-- Session Setup Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="sessionModal">
+      <h2>Session Setup &mdash; Songshan Airport</h2>
+
+      <div class="form-group">
+        <label>Scenario</label>
+        <div class="radio-group">
+          <div class="radio-option">
+            <input type="radio" name="scenario" id="scenarioDeparture" value="departure" checked>
+            <label class="radio-label" for="scenarioDeparture">Departure (起飛)</label>
+          </div>
+          <div class="radio-option">
+            <input type="radio" name="scenario" id="scenarioArrival" value="arrival">
+            <label class="radio-label" for="scenarioArrival">Arrival (降落)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="trafficDensity">Traffic Density</label>
+        <div class="slider-container">
+          <input type="range" id="trafficDensity" min="0" max="5" value="2">
+          <span class="slider-value" id="sliderValue">NPC Aircraft: 2</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="callsignInput">Call Sign</label>
+        <input type="text" class="form-input" id="callsignInput" placeholder="e.g. Dynasty">
+      </div>
+
+      <div class="form-group">
+        <label for="flightNumberInput">Flight Number</label>
+        <input type="text" class="form-input" id="flightNumberInput" placeholder="e.g. 611">
+      </div>
+
+      <button class="btn-start" id="btnStartPractice">Start Practice</button>
+    </div>
+  </div>
+
+  <script>
+    // --- API Key ---
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const btnSaveKey = document.getElementById('btnSaveKey');
+    const apiKeyStatus = document.getElementById('apiKeyStatus');
+
+    // Load saved key on page load
+    const savedKey = localStorage.getItem('gemini_api_key');
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+      apiKeyStatus.classList.add('visible');
+    }
+
+    btnSaveKey.addEventListener('click', function() {
+      const key = apiKeyInput.value.trim();
+      if (key) {
+        localStorage.setItem('gemini_api_key', key);
+        apiKeyStatus.classList.add('visible');
+      } else {
+        localStorage.removeItem('gemini_api_key');
+        apiKeyStatus.classList.remove('visible');
+      }
+    });
+
+    // --- Modal ---
+    const modalOverlay = document.getElementById('modalOverlay');
+    const cardRCSS = document.getElementById('cardRCSS');
+    const trafficSlider = document.getElementById('trafficDensity');
+    const sliderValue = document.getElementById('sliderValue');
+
+    cardRCSS.addEventListener('click', function() {
+      modalOverlay.classList.add('active');
+    });
+
+    modalOverlay.addEventListener('click', function(e) {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        modalOverlay.classList.remove('active');
+      }
+    });
+
+    // Traffic density slider
+    trafficSlider.addEventListener('input', function() {
+      sliderValue.textContent = 'NPC Aircraft: ' + this.value;
+    });
+
+    // --- Start Practice ---
+    const btnStartPractice = document.getElementById('btnStartPractice');
+
+    btnStartPractice.addEventListener('click', function() {
+      const scenario = document.querySelector('input[name="scenario"]:checked').value;
+      const trafficDensity = trafficSlider.value;
+      const callsign = document.getElementById('callsignInput').value.trim();
+      const flightNumber = document.getElementById('flightNumberInput').value.trim();
+      const apiKey = localStorage.getItem('gemini_api_key') || '';
+
+      // Validation
+      if (!callsign) {
+        alert('Please enter a call sign.');
+        document.getElementById('callsignInput').focus();
+        return;
+      }
+      if (!flightNumber) {
+        alert('Please enter a flight number.');
+        document.getElementById('flightNumberInput').focus();
+        return;
+      }
+      if (!apiKey) {
+        alert('Please save your Gemini API key first.');
+        modalOverlay.classList.remove('active');
+        apiKeyInput.focus();
+        return;
+      }
+
+      // Build URL and redirect
+      const params = new URLSearchParams({
+        airport: 'RCSS',
+        scenario: scenario,
+        traffic_density: trafficDensity,
+        callsign: callsign,
+        flight_number: flightNumber,
+        api_key: apiKey
+      });
+
+      window.location.href = '/practice?' + params.toString();
+    });
+  </script>
+
+</body>
+</html>
